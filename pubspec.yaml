@@ -1,0 +1,46 @@
+name: e_commerce
+description: "A complete e-commerce application built with Flutter & Dart."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State Management & Navigation
+  get: ^4.6.6
+
+  # UI & Fonts
+  cupertino_icons: ^1.0.8
+  google_fonts: ^6.2.1
+  font_awesome_flutter: ^10.7.0
+  flutter_svg: ^2.0.10+1
+  flutter_rating_bar: ^4.0.1
+  smooth_page_indicator: ^1.1.0
+  cached_network_image: ^3.3.1
+
+  # Storage & Preferences
+  shared_preferences: ^2.3.2
+
+  # Media
+  image_picker: ^1.1.2
+
+  # Utilities
+  uuid: ^4.4.2
+  intl: ^0.19.0
+  dio: ^5.7.0
+
+  # Notifications (local only for now)
+  flutter_local_notifications: ^18.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
