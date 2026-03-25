@@ -4,7 +4,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../products/controllers/product_controller.dart';
-import '../../../data/models/product_model.dart';
 
 class FilteredShowMoreScreen extends StatelessWidget {
   const FilteredShowMoreScreen({super.key});

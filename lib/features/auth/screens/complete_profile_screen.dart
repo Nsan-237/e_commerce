@@ -90,7 +90,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                 ),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<String>(
-                  value: _selectedGender,
+                  initialValue: _selectedGender,
                   decoration: const InputDecoration(
                       labelText: 'Gender (optional)',
                       prefixIcon: Icon(Icons.person_outline)),

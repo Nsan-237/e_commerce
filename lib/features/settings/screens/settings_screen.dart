@@ -21,7 +21,7 @@ class SettingsScreen extends StatelessWidget {
                 trailing: Switch(
                   value: profileCtrl.notificationsEnabled.value,
                   onChanged: profileCtrl.toggleNotifications,
-                  activeColor: AppColors.primary,
+                  activeThumbColor: AppColors.primary,
                 ),
               ),
               _settingTile(
@@ -30,7 +30,7 @@ class SettingsScreen extends StatelessWidget {
                 trailing: Switch(
                   value: profileCtrl.darkModeEnabled.value,
                   onChanged: profileCtrl.toggleDarkMode,
-                  activeColor: AppColors.primary,
+                  activeThumbColor: AppColors.primary,
                 ),
               ),
               _settingTile(

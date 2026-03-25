@@ -4,8 +4,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/routes/app_routes.dart';
 import '../controllers/cart_controller.dart';
-import '../../profile/controllers/profile_controller.dart';
-import '../../orders/controllers/order_controller.dart';
 
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});

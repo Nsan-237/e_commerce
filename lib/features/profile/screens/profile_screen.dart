@@ -1,8 +1,8 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/routes/app_routes.dart';
-import '../controllers/profile_controller.dart';
 import '../../auth/controllers/auth_controller.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -18,44 +18,95 @@ class ProfileScreen extends StatelessWidget {
         child: Column(
           children: [
             const SizedBox(height: 16),
-            // Avatar
-            Stack(
+            // Avatar with green online indicator
+            Obx(() {
+              final user = auth.currentUser.value;
+              final avatarPath = user?.avatar ?? '';
+              return Stack(
+                children: [
+                  Container(
+                    width: 100,
+                    height: 100,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.primaryLight,
+                      border: Border.all(
+                          color: AppColors.primary.withAlpha(77), width: 3),
+                      image: avatarPath.isNotEmpty
+                          ? DecorationImage(
+                              image: FileImage(File(avatarPath)),
+                              fit: BoxFit.cover,
+                            )
+                          : null,
+                    ),
+                    child: avatarPath.isEmpty
+                        ? const Center(
+                            child:
+                                Text('👤', style: TextStyle(fontSize: 48)))
+                        : null,
+                  ),
+                  // Green "online" dot
+                  Positioned(
+                    bottom: 4,
+                    right: 4,
+                    child: Container(
+                      width: 18,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF22C55E),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 3),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF22C55E).withAlpha(100),
+                            blurRadius: 6,
+                            spreadRadius: 1,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            }),
+            const SizedBox(height: 12),
+            // Name (reactive)
+            Obx(() => Text(
+                  auth.currentUser.value?.name ?? 'Guest',
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.w700),
+                )),
+            // Email
+            Obx(() => Text(
+                  auth.currentUser.value?.email ?? '',
+                  style: const TextStyle(
+                      color: AppColors.textSecondary, fontSize: 13),
+                )),
+            // Online status label
+            const SizedBox(height: 4),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
-                  width: 100,
-                  height: 100,
-                  decoration: BoxDecoration(
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF22C55E),
                     shape: BoxShape.circle,
-                    color: AppColors.primaryLight,
-                    border: Border.all(color: AppColors.primary.withOpacity(0.3), width: 3),
                   ),
-                  child: const Center(child: Text('👤', style: TextStyle(fontSize: 48))),
                 ),
-                Positioned(
-                  bottom: 0,
-                  right: 0,
-                  child: Container(
-                    width: 32,
-                    height: 32,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.camera_alt, size: 16, color: Colors.white),
+                const SizedBox(width: 6),
+                const Text(
+                  'Online',
+                  style: TextStyle(
+                    color: Color(0xFF22C55E),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            Obx(() => Text(
-                  auth.currentUser.value?.name ?? 'Guest',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                )),
-            Obx(() => Text(
-                  auth.currentUser.value?.email ?? '',
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
-                )),
-            const SizedBox(height: 28),
+            const SizedBox(height: 24),
 
             // Menu Items
             Padding(
@@ -96,16 +147,21 @@ class ProfileScreen extends StatelessWidget {
                       Get.dialog(
                         AlertDialog(
                           title: const Text('Log Out'),
-                          content: const Text('Are you sure you want to log out?'),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          content: const Text(
+                              'Are you sure you want to log out?'),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16)),
                           actions: [
-                            TextButton(onPressed: Get.back, child: const Text('Cancel')),
+                            TextButton(
+                                onPressed: Get.back,
+                                child: const Text('Cancel')),
                             TextButton(
                               onPressed: () {
                                 Get.back();
                                 auth.logout();
                               },
-                              child: const Text('Log Out', style: TextStyle(color: AppColors.error)),
+                              child: const Text('Log Out',
+                                  style: TextStyle(color: AppColors.error)),
                             ),
                           ],
                         ),
@@ -143,10 +199,15 @@ class ProfileScreen extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: isDestructive ? AppColors.error.withOpacity(0.1) : AppColors.primaryLight,
+                color: isDestructive
+                    ? AppColors.error.withAlpha(26)
+                    : AppColors.primaryLight,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(icon, size: 20, color: isDestructive ? AppColors.error : AppColors.primary),
+              child: Icon(icon,
+                  size: 20,
+                  color:
+                      isDestructive ? AppColors.error : AppColors.primary),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -154,10 +215,13 @@ class ProfileScreen extends StatelessWidget {
                   style: TextStyle(
                     fontWeight: FontWeight.w500,
                     fontSize: 15,
-                    color: isDestructive ? AppColors.error : AppColors.textPrimary,
+                    color: isDestructive
+                        ? AppColors.error
+                        : AppColors.textPrimary,
                   )),
             ),
-            Icon(Icons.chevron_right, color: AppColors.textHint, size: 20),
+            const Icon(Icons.chevron_right,
+                color: AppColors.textHint, size: 20),
           ],
         ),
       ),
