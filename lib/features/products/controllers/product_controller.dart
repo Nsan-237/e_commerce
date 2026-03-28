@@ -3,6 +3,7 @@ import '../../../data/models/product_model.dart';
 import '../../../data/models/review_model.dart';
 import '../../../data/mock/mock_data.dart';
 
+
 class ProductController extends GetxController {
   final RxList<ProductModel> products = <ProductModel>[].obs;
   final Rx<ProductModel?> selectedProduct = Rx<ProductModel?>(null);
@@ -53,5 +54,9 @@ class ProductController extends GetxController {
             p.category.toLowerCase().contains(query.toLowerCase()) ||
             p.brand.toLowerCase().contains(query.toLowerCase()))
         .toList();
+  }
+
+  void addReview(ReviewModel review) {
+    productReviews.insert(0, review);
   }
 }

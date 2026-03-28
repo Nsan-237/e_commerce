@@ -30,20 +30,23 @@ class HomeScreen extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Container(
-                        height: 46,
-                        decoration: BoxDecoration(
-                          color: AppColors.cardBg,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Row(
-                          children: [
-                            SizedBox(width: 14),
-                            Icon(Icons.search, color: AppColors.textHint, size: 22),
-                            SizedBox(width: 10),
-                            Text('Search product',
-                                style: TextStyle(color: AppColors.textHint, fontSize: 14)),
-                          ],
+                      child: GestureDetector(
+                        onTap: () => Get.toNamed(AppRoutes.search),
+                        child: Container(
+                          height: 46,
+                          decoration: BoxDecoration(
+                            color: AppColors.cardBg,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Row(
+                            children: [
+                              SizedBox(width: 14),
+                              Icon(Icons.search, color: AppColors.textHint, size: 22),
+                              SizedBox(width: 10),
+                              Text('Search product',
+                                  style: TextStyle(color: AppColors.textHint, fontSize: 14)),
+                            ],
+                          ),
                         ),
                       ),
                     ),

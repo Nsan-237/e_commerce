@@ -25,8 +25,35 @@ class AuthController extends GetxController {
         email: prefs.getString(AppConstants.keyUserEmail) ?? 'john@example.com',
         phone: prefs.getString(AppConstants.keyUserPhone) ?? '',
         avatar: prefs.getString(AppConstants.keyUserAvatar) ?? '',
+        bio: prefs.getString('user_bio') ?? '',
       );
       isLoggedIn.value = true;
+    }
+  }
+
+  Future<void> updateUserProfile({
+    String? name,
+    String? email,
+    String? phone,
+    String? bio,
+    String? avatar,
+  }) async {
+    final user = currentUser.value;
+    if (user != null) {
+      if (name != null) user.name = name;
+      if (email != null) user.email = email;
+      if (phone != null) user.phone = phone;
+      if (bio != null) user.bio = bio;
+      if (avatar != null) user.avatar = avatar;
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(AppConstants.keyUserName, user.name);
+      await prefs.setString(AppConstants.keyUserEmail, user.email);
+      await prefs.setString(AppConstants.keyUserPhone, user.phone);
+      await prefs.setString('user_bio', user.bio);
+      await prefs.setString(AppConstants.keyUserAvatar, user.avatar);
+
+      currentUser.refresh();
     }
   }
 

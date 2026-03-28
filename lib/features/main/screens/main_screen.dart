@@ -5,13 +5,14 @@ import '../../home/screens/home_screen.dart';
 import '../../cart/screens/cart_screen.dart';
 import '../../orders/screens/orders_screen.dart';
 import '../../profile/screens/profile_screen.dart';
+import '../controllers/main_controller.dart';
 
 class MainScreen extends StatelessWidget {
   const MainScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final RxInt currentIndex = 0.obs;
+    final ctrl = Get.find<MainController>();
 
     final List<Widget> pages = [
       const HomeScreen(),
@@ -22,12 +23,12 @@ class MainScreen extends StatelessWidget {
 
     return Obx(() => Scaffold(
           body: IndexedStack(
-            index: currentIndex.value,
+            index: ctrl.currentIndex.value,
             children: pages,
           ),
           bottomNavigationBar: Container(
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: Theme.of(context).bottomNavigationBarTheme.backgroundColor,
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.05),
@@ -42,10 +43,10 @@ class MainScreen extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    _buildNavItem(Icons.home_rounded, 'Home', 0, currentIndex),
-                    _buildNavItem(Icons.favorite_outline_rounded, 'Wishlist', 1, currentIndex),
-                    _buildNavItem(Icons.chat_bubble_outline_rounded, 'Chat', 2, currentIndex),
-                    _buildNavItem(Icons.person_outline_rounded, 'Profile', 3, currentIndex),
+                    _buildNavItem(Icons.home_rounded, 'Home', 0, ctrl),
+                    _buildNavItem(Icons.shopping_bag_outlined, 'Cart', 1, ctrl),
+                    _buildNavItem(Icons.receipt_long_outlined, 'Orders', 2, ctrl),
+                    _buildNavItem(Icons.person_outline_rounded, 'Profile', 3, ctrl),
                   ],
                 ),
               ),
@@ -54,10 +55,10 @@ class MainScreen extends StatelessWidget {
         ));
   }
 
-  Widget _buildNavItem(IconData icon, String label, int index, RxInt currentIndex) {
-    final isActive = currentIndex.value == index;
+  Widget _buildNavItem(IconData icon, String label, int index, MainController ctrl) {
+    final isActive = ctrl.currentIndex.value == index;
     return GestureDetector(
-      onTap: () => currentIndex.value = index,
+      onTap: () => ctrl.changeTab(index),
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),

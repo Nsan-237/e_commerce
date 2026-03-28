@@ -61,4 +61,46 @@ class ProductModel {
       brand: brand,
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'category': category,
+      'description': description,
+      'price': price,
+      'originalPrice': originalPrice,
+      'rating': rating,
+      'reviewCount': reviewCount,
+      'images': images,
+      'sizes': sizes,
+      'colors': colors,
+      'isFavorite': isFavorite,
+      'isFeatured': isFeatured,
+      'isNew': isNew,
+      'stock': stock,
+      'brand': brand,
+    };
+  }
+
+  factory ProductModel.fromJson(Map<String, dynamic> json) {
+    return ProductModel(
+      id: json['id'] ?? '',
+      name: json['name'] ?? '',
+      category: json['category'] ?? '',
+      description: json['description'] ?? '',
+      price: (json['price'] as num?)?.toDouble() ?? 0.0,
+      originalPrice: (json['originalPrice'] as num?)?.toDouble(),
+      rating: (json['rating'] as num?)?.toDouble() ?? 4.0,
+      reviewCount: json['reviewCount'] as int? ?? 0,
+      images: List<String>.from(json['images'] ?? []),
+      sizes: List<String>.from(json['sizes'] ?? []),
+      colors: List<String>.from(json['colors'] ?? []),
+      isFavorite: json['isFavorite'] ?? false,
+      isFeatured: json['isFeatured'] ?? false,
+      isNew: json['isNew'] ?? false,
+      stock: json['stock'] ?? 10,
+      brand: json['brand'] ?? '',
+    );
+  }
 }

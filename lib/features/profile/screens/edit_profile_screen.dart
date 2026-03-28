@@ -146,19 +146,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   void _saveProfile() {
     final auth = Get.find<AuthController>();
-    final user = auth.currentUser.value;
-    if (user == null) return;
 
-    user.name = _nameCtrl.text.trim();
-    user.email = _emailCtrl.text.trim();
-    user.phone = _phoneCtrl.text.trim();
-    user.bio = _bioCtrl.text.trim();
-
-    if (_pickedImage != null) {
-      user.avatar = _pickedImage!.path;
-    }
-
-    auth.currentUser.refresh();
+    auth.updateUserProfile(
+      name: _nameCtrl.text.trim(),
+      email: _emailCtrl.text.trim(),
+      phone: _phoneCtrl.text.trim(),
+      bio: _bioCtrl.text.trim(),
+      avatar: _pickedImage?.path,
+    );
 
     Get.back();
     Get.snackbar(

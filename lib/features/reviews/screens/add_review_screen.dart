@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../data/models/review_model.dart';
 import '../../orders/controllers/order_controller.dart';
+import '../../products/controllers/product_controller.dart';
 
 class AddReviewScreen extends StatefulWidget {
   const AddReviewScreen({super.key});
@@ -92,6 +93,9 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
                       createdAt: DateTime.now(),
                     );
                     orderCtrl.addReview(review);
+                    if (Get.isRegistered<ProductController>()) {
+                      Get.find<ProductController>().addReview(review);
+                    }
                   }
                   Get.back();
                   Get.snackbar('Review Submitted ⭐', 'Thank you for your feedback!',

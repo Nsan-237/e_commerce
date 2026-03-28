@@ -23,4 +23,22 @@ class CartItemModel {
       selectedColor: selectedColor ?? this.selectedColor,
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'product': product.toJson(),
+      'quantity': quantity,
+      'selectedSize': selectedSize,
+      'selectedColor': selectedColor,
+    };
+  }
+
+  factory CartItemModel.fromJson(Map<String, dynamic> json) {
+    return CartItemModel(
+      product: ProductModel.fromJson(json['product']),
+      quantity: json['quantity'] ?? 1,
+      selectedSize: json['selectedSize'] ?? '',
+      selectedColor: json['selectedColor'] ?? '',
+    );
+  }
 }

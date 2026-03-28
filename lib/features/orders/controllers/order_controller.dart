@@ -6,6 +6,7 @@ import '../../../data/models/address_model.dart';
 import '../../../data/models/review_model.dart';
 import '../../../data/mock/mock_data.dart';
 import '../../cart/controllers/cart_controller.dart';
+import '../../../core/services/notification_service.dart';
 
 class OrderController extends GetxController {
   final RxList<OrderModel> orders = <OrderModel>[].obs;
@@ -72,6 +73,13 @@ class OrderController extends GetxController {
     cartCtrl.clearCart();
     isPlacingOrder.value = false;
     selectedOrder.value = order;
+
+    // Trigger local push notification
+    NotificationService.showNotification(
+      id: order.hashCode,
+      title: 'Order Placed Successfuly! 🎉',
+      body: 'Your order ${order.id} has been received and is being processed.',
+    );
   }
 
   void selectOrder(OrderModel order) => selectedOrder.value = order;
