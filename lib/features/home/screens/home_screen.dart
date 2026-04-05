@@ -89,7 +89,7 @@ class HomeScreen extends StatelessWidget {
                                     Text(
                                       'A Summer Surprise',
                                       style: TextStyle(
-                                          color: Colors.white.withOpacity(0.8), fontSize: 12),
+                                          color: Colors.white.withValues(alpha: 0.8), fontSize: 12),
                                     ),
                                     const SizedBox(height: 6),
                                     Text(
@@ -334,7 +334,7 @@ class HomeScreen extends StatelessWidget {
                             width: 30,
                             height: 30,
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.9),
+                              color: Colors.white.withValues(alpha: 0.9),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(

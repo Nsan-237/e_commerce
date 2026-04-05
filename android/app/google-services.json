@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "763983707869",
+    "project_id": "dove-cm",
+    "storage_bucket": "dove-cm.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:763983707869:android:bf0acda1fbe4d8bcf62534",
+        "android_client_info": {
+          "package_name": "com.example.e_commerce"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBu2u9QA0Wp1-F5mO21D8aoup51pVVCohQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

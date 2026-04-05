@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [1.2.0] — 2026-04-06
+
+### 🚀 Firebase & Web Integration
+- **Improved Registration Flow**: Added independent error handling for Firestore during sign-up to ensure users are always redirected to the login page.
+- **Web Google Sign-In Support**: Configured `GoogleSignIn` with Web Client ID support and added the required meta tag in `web/index.html` to prevent startup crashes on Chrome.
+- **Lint & Deprecation Fixes**: Globally migrated `withOpacity` to `withValues` and resolved 24+ code analysis warnings.
+
+### 🎨 UI & Layout Fixes
+- **Login Screen Overflow**: Replaced the footer `Row` with a `Wrap` widget to prevent horizontal overflow on small screens and mobile emulators.
+
+---
+
 ## [1.1.0] — 2026-03-25
 
 ### 🎨 Profile Enhancements

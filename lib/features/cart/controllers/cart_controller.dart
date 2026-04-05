@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../data/models/cart_item_model.dart';
 import '../../../data/models/product_model.dart';
-import '../../../core/constants/app_constants.dart';
 
 class CartController extends GetxController {
   final RxList<CartItemModel> items = <CartItemModel>[].obs;

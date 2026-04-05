@@ -155,7 +155,7 @@ class ProfileController extends GetxController {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? const Color(0xFFE07B54).withOpacity(0.1)
+                        ? const Color(0xFFE07B54).withValues(alpha: 0.1)
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(

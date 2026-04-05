@@ -1,10 +1,22 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../data/models/user_model.dart';
 import '../../../app/routes/app_routes.dart';
 
+import 'package:google_sign_in/google_sign_in.dart';
+
 class AuthController extends GetxController {
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  // TODO: Replace with your actual Web Client ID from Google Cloud Console
+  final GoogleSignIn _googleSignIn = GoogleSignIn(
+    clientId: kIsWeb ? 'YOUR_WEB_CLIENT_ID.apps.googleusercontent.com' : null,
+  );
+
   final Rx<UserModel?> currentUser = Rx<UserModel?>(null);
   final RxBool isLoggedIn = false.obs;
   final RxBool isLoading = false.obs;
@@ -12,22 +24,30 @@ class AuthController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _checkLoginStatus();
+    _auth.authStateChanges().listen(_onAuthStateChanged);
   }
 
-  Future<void> _checkLoginStatus() async {
+  Future<void> _onAuthStateChanged(User? firebaseUser) async {
     final prefs = await SharedPreferences.getInstance();
-    final loggedIn = prefs.getBool(AppConstants.keyLoggedIn) ?? false;
-    if (loggedIn) {
-      currentUser.value = UserModel(
-        id: prefs.getString(AppConstants.keyUserId) ?? 'u1',
-        name: prefs.getString(AppConstants.keyUserName) ?? 'John Doe',
-        email: prefs.getString(AppConstants.keyUserEmail) ?? 'john@example.com',
-        phone: prefs.getString(AppConstants.keyUserPhone) ?? '',
-        avatar: prefs.getString(AppConstants.keyUserAvatar) ?? '',
-        bio: prefs.getString('user_bio') ?? '',
-      );
+    if (firebaseUser == null) {
+      isLoggedIn.value = false;
+      currentUser.value = null;
+      await prefs.setBool(AppConstants.keyLoggedIn, false);
+    } else {
       isLoggedIn.value = true;
+      await prefs.setBool(AppConstants.keyLoggedIn, true);
+      await _fetchUserData(firebaseUser.uid);
+    }
+  }
+
+  Future<void> _fetchUserData(String uid) async {
+    try {
+      final doc = await _firestore.collection('users').doc(uid).get();
+      if (doc.exists && doc.data() != null) {
+        currentUser.value = UserModel.fromJson(doc.data()!, doc.id);
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to load user profile data');
     }
   }
 
@@ -40,68 +60,166 @@ class AuthController extends GetxController {
   }) async {
     final user = currentUser.value;
     if (user != null) {
-      if (name != null) user.name = name;
-      if (email != null) user.email = email;
-      if (phone != null) user.phone = phone;
-      if (bio != null) user.bio = bio;
-      if (avatar != null) user.avatar = avatar;
+      try {
+        isLoading.value = true;
+        Map<String, dynamic> updates = {};
+        if (name != null) {
+          user.name = name;
+          updates['name'] = name;
+        }
+        if (email != null) {
+          user.email = email;
+          updates['email'] = email;
+        }
+        if (phone != null) {
+          user.phone = phone;
+          updates['phone'] = phone;
+        }
+        if (bio != null) {
+          user.bio = bio;
+          updates['bio'] = bio;
+        }
+        if (avatar != null) {
+          user.avatar = avatar;
+          updates['avatar'] = avatar;
+        }
 
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(AppConstants.keyUserName, user.name);
-      await prefs.setString(AppConstants.keyUserEmail, user.email);
-      await prefs.setString(AppConstants.keyUserPhone, user.phone);
-      await prefs.setString('user_bio', user.bio);
-      await prefs.setString(AppConstants.keyUserAvatar, user.avatar);
-
-      currentUser.refresh();
+        await _firestore.collection('users').doc(user.id).update(updates);
+        currentUser.refresh();
+      } catch (e) {
+        Get.snackbar('Error', 'Failed to update profile: ${e.toString()}');
+      } finally {
+        isLoading.value = false;
+      }
     }
   }
 
   Future<void> login(String email, String password) async {
-    isLoading.value = true;
-    await Future.delayed(const Duration(seconds: 1)); // Simulate network call
-
-    // Mock login — success always for now
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(AppConstants.keyLoggedIn, true);
-    await prefs.setString(AppConstants.keyUserId, 'u1');
-    await prefs.setString(AppConstants.keyUserName, 'John Doe');
-    await prefs.setString(AppConstants.keyUserEmail, email);
-
-    currentUser.value = UserModel(id: 'u1', name: 'John Doe', email: email);
-    isLoggedIn.value = true;
-    isLoading.value = false;
-    Get.offAllNamed(AppRoutes.loginSuccess);
+    try {
+      isLoading.value = true;
+      await _auth.signInWithEmailAndPassword(email: email, password: password);
+      // _onAuthStateChanged will handle fetching the user, but we can await it here to ensure data is ready
+      await _fetchUserData(_auth.currentUser!.uid);
+      Get.offAllNamed(AppRoutes.main);
+    } on FirebaseAuthException catch (e) {
+      Get.snackbar('Login Failed', e.message ?? 'An error occurred');
+    } catch (e) {
+      Get.snackbar('Error', e.toString());
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   Future<void> register(String name, String email, String password) async {
-    isLoading.value = true;
-    await Future.delayed(const Duration(seconds: 1));
+    try {
+      isLoading.value = true;
+      UserCredential userCredential = await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(AppConstants.keyLoggedIn, true);
-    await prefs.setString(AppConstants.keyUserId, 'u1');
-    await prefs.setString(AppConstants.keyUserName, name);
-    await prefs.setString(AppConstants.keyUserEmail, email);
+      final uid = userCredential.user!.uid;
+      final newUser = UserModel(
+        id: uid,
+        name: name,
+        email: email,
+      );
 
-    currentUser.value = UserModel(id: 'u1', name: name, email: email);
-    isLoggedIn.value = true;
-    isLoading.value = false;
-    Get.offAllNamed(AppRoutes.completeProfile);
+      // Save user profile details to Firestore
+      try {
+        await _firestore.collection('users').doc(uid).set(newUser.toJson());
+      } catch (e) {
+        // If Firestore fails but Auth succeeded, we still want to redirect to login
+        // but warn the user that their profile data might be missing.
+        Get.snackbar('Profile Warning', 'Account created, but failed to save profile details. You can update them later.');
+      }
+      
+      // Sign out the automatically logged-in user so they have to manually login as requested
+      await _auth.signOut();
+      currentUser.value = null;
+      isLoggedIn.value = false;
+
+      Get.offAllNamed(AppRoutes.login);
+      Get.snackbar('Success', 'Account created successfully. Please log in.');
+    } on FirebaseAuthException catch (e) {
+      Get.snackbar('Registration Failed', e.message ?? 'An error occurred');
+    } catch (e) {
+      Get.snackbar('Error', e.toString());
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   Future<void> sendPasswordReset(String email) async {
-    isLoading.value = true;
-    await Future.delayed(const Duration(seconds: 1));
-    isLoading.value = false;
-    Get.snackbar('Email Sent', 'Check your inbox for password reset instructions');
+    try {
+      isLoading.value = true;
+      await _auth.sendPasswordResetEmail(email: email);
+      Get.snackbar('Email Sent', 'Check your inbox for password reset instructions');
+    } on FirebaseAuthException catch (e) {
+      Get.snackbar('Error', e.message ?? 'Failed to send reset email');
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   Future<void> logout() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.clear();
-    currentUser.value = null;
-    isLoggedIn.value = false;
-    Get.offAllNamed(AppRoutes.login);
+    try {
+      await _auth.signOut();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.clear();
+      Get.offAllNamed(AppRoutes.login);
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to logout');
+    }
+  }
+
+  Future<void> signInWithGoogle() async {
+    try {
+      isLoading.value = true;
+      
+      // Trigger the authentication flow
+      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+      
+      if (googleUser == null) {
+        isLoading.value = false;
+        return; // The user canceled the sign-in
+      }
+
+      // Obtain the auth details from the request
+      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+
+      // Create a new credential
+      final AuthCredential credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+
+      // Once signed in, return the UserCredential
+      UserCredential userCredential = await _auth.signInWithCredential(credential);
+      
+      // Check if this is a new user
+      if (userCredential.additionalUserInfo?.isNewUser == true) {
+        final uid = userCredential.user!.uid;
+        final newUser = UserModel(
+          id: uid,
+          name: userCredential.user!.displayName ?? 'Google User',
+          email: userCredential.user!.email ?? '',
+          avatar: userCredential.user!.photoURL ?? '',
+        );
+
+        // Save user profile details to Firestore
+        await _firestore.collection('users').doc(uid).set(newUser.toJson());
+      }
+
+      await _fetchUserData(userCredential.user!.uid);
+      Get.offAllNamed(AppRoutes.main);
+      
+    } on FirebaseAuthException catch (e) {
+      Get.snackbar('Google Login Failed', e.message ?? 'An error occurred');
+    } catch (e) {
+      Get.snackbar('Error', e.toString());
+    } finally {
+      isLoading.value = false;
+    }
   }
 }

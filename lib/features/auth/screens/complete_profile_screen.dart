@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../controllers/auth_controller.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/routes/app_routes.dart';
 
@@ -16,8 +15,6 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
   final _phoneCtrl = TextEditingController();
   final _bioCtrl = TextEditingController();
   String? _selectedGender;
-  DateTime? _dob;
-
   @override
   void dispose() {
     _phoneCtrl.dispose();

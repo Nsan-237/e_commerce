@@ -81,7 +81,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     dotWidth: 8,
                     expansionFactor: 4,
                     activeDotColor: pages[_currentPage].accent,
-                    dotColor: pages[_currentPage].accent.withOpacity(0.25),
+                    dotColor: pages[_currentPage].accent.withValues(alpha: 0.25),
                   ),
                 ),
                 const SizedBox(height: 32),
@@ -142,7 +142,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 color: Colors.white,
                 boxShadow: [
                   BoxShadow(
-                    color: page.accent.withOpacity(0.15),
+                    color: page.accent.withValues(alpha: 0.15),
                     blurRadius: 40,
                     offset: const Offset(0, 20),
                   ),

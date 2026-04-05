@@ -70,9 +70,12 @@ class ShippingAddressesScreen extends StatelessWidget {
                                       ],
                                     ),
                                   ),
+                                  // ignore: deprecated_member_use
                                   Radio<String>(
                                     value: addr.id,
+                                    // ignore: deprecated_member_use
                                     groupValue: profileCtrl.selectedAddress.value?.id,
+                                    // ignore: deprecated_member_use
                                     onChanged: (_) => profileCtrl.selectAddress(addr),
                                     activeColor: AppColors.primary,
                                   ),

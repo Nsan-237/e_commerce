@@ -34,7 +34,7 @@ class SettingsScreen extends StatelessWidget {
                 trailing: Switch(
                   value: ctrl.notificationsEnabled.value,
                   onChanged: ctrl.toggleNotifications,
-                  activeColor: AppColors.primary,
+                  activeThumbColor: AppColors.primary,
                 ),
               ),
 
@@ -48,7 +48,7 @@ class SettingsScreen extends StatelessWidget {
                 trailing: Switch(
                   value: ctrl.darkModeEnabled.value,
                   onChanged: ctrl.toggleDarkMode,
-                  activeColor: AppColors.primary,
+                  activeThumbColor: AppColors.primary,
                 ),
               ),
 
@@ -191,7 +191,7 @@ class SettingsScreen extends StatelessWidget {
       style: TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.w700,
-        color: color.withOpacity(0.5),
+        color: color.withValues(alpha: 0.5),
         letterSpacing: 0.8,
       ),
     );
@@ -222,7 +222,7 @@ class SettingsScreen extends StatelessWidget {
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: iconColor.withOpacity(0.12),
+                color: iconColor.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(icon, size: 20, color: iconColor),

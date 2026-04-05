@@ -77,19 +77,19 @@ class OrdersScreen extends StatelessWidget {
     Color fg;
     switch (status) {
       case 'Delivered':
-        bg = AppColors.success.withOpacity(0.1);
+        bg = AppColors.success.withValues(alpha: 0.1);
         fg = AppColors.success;
         break;
       case 'Shipped':
-        bg = AppColors.info.withOpacity(0.1);
+        bg = AppColors.info.withValues(alpha: 0.1);
         fg = AppColors.info;
         break;
       case 'Cancelled':
-        bg = AppColors.error.withOpacity(0.1);
+        bg = AppColors.error.withValues(alpha: 0.1);
         fg = AppColors.error;
         break;
       default:
-        bg = AppColors.warning.withOpacity(0.1);
+        bg = AppColors.warning.withValues(alpha: 0.1);
         fg = AppColors.warning;
     }
     return Container(

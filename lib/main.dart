@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:device_preview/device_preview.dart';
+import 'package:flutter/foundation.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+
 import 'app/theme/app_theme.dart';
 import 'app/routes/app_routes.dart';
 import 'app/routes/app_pages.dart';
@@ -11,8 +16,13 @@ import 'core/services/notification_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await NotificationService.init();
   
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  await NotificationService.init();
+
   final prefs = await SharedPreferences.getInstance();
   final hasOnboarded = prefs.getBool(AppConstants.keyOnboarded) ?? false;
   final isLoggedIn = prefs.getBool(AppConstants.keyLoggedIn) ?? false;
@@ -22,7 +32,12 @@ void main() async {
     initialRoute = isLoggedIn ? AppRoutes.main : AppRoutes.login;
   }
 
-  runApp(MyApp(initialRoute: initialRoute));
+  runApp(
+    DevicePreview(                    // ← WRAP HERE
+      enabled: !kReleaseMode,
+      builder: (context) => MyApp(initialRoute: initialRoute),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -45,6 +60,10 @@ class MyApp extends StatelessWidget {
           initialRoute: initialRoute,
           getPages: AppPages.pages,
           defaultTransition: Transition.cupertino,
+
+          // ← ADD THESE 2 LINES
+          useInheritedMediaQuery: true,
+          builder: DevicePreview.appBuilder,
         );
       },
     );

@@ -31,6 +31,7 @@
 
   <title>e_commerce</title>
   <link rel="manifest" href="manifest.json">
+  <meta name="google-signin-client_id" content="YOUR_WEB_CLIENT_ID.apps.googleusercontent.com">
 </head>
 <body>
   <!--
@@ -41,6 +42,8 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <!-- Let Flutter handle Firebase initialization internally for web -->
+
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

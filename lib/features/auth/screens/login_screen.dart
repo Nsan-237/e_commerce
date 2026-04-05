@@ -156,15 +156,16 @@ class _LoginScreenState extends State<LoginScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
-                    onPressed: () => _auth.login('demo@shopease.com', 'password'),
+                    onPressed: () => _auth.signInWithGoogle(),
                     icon: const Text('G', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF4285F4))),
                     label: const Text('Continue with Google'),
                   ),
                 ),
                 const SizedBox(height: 40),
                 // Register Link
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     const Text("Don't have an account?",
                         style: TextStyle(color: AppColors.textSecondary)),
