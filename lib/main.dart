@@ -13,6 +13,7 @@ import 'app/bindings/initial_binding.dart';
 import 'core/constants/app_constants.dart';
 import 'features/profile/controllers/profile_controller.dart';
 import 'core/services/notification_service.dart';
+import 'core/localization/app_translations.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -60,8 +61,13 @@ class MyApp extends StatelessWidget {
           initialRoute: initialRoute,
           getPages: AppPages.pages,
           defaultTransition: Transition.cupertino,
+          
+          // Localization
+          translations: AppTranslations(),
+          locale: profileCtrl.getLocale(),
+          fallbackLocale: const Locale('en', 'US'),
 
-          // ← ADD THESE 2 LINES
+          // Device Preview
           useInheritedMediaQuery: true,
           builder: DevicePreview.appBuilder,
         );

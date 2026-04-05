@@ -14,12 +14,12 @@ class SettingsScreen extends StatelessWidget {
     final titleColor = isDark ? Colors.white : AppColors.textPrimary;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text('settings'.tr)),
       body: Obx(() => ListView(
             padding: const EdgeInsets.all(20),
             children: [
               // ─── Preferences ───────────────────
-              _sectionLabel('Preferences', titleColor),
+              _sectionLabel('preferences'.tr, titleColor),
               const SizedBox(height: 10),
 
               _settingTile(
@@ -27,10 +27,11 @@ class SettingsScreen extends StatelessWidget {
                 titleColor: titleColor,
                 icon: Icons.notifications_outlined,
                 iconColor: AppColors.primary,
-                title: 'Push Notifications',
+                iconColor: AppColors.primary,
+                title: 'notifications'.tr,
                 subtitle: ctrl.notificationsEnabled.value
-                    ? 'You will receive notifications'
-                    : 'Notifications are disabled',
+                    ? 'notifications_enabled'.tr
+                    : 'notifications_disabled'.tr,
                 trailing: Switch(
                   value: ctrl.notificationsEnabled.value,
                   onChanged: ctrl.toggleNotifications,
@@ -42,9 +43,10 @@ class SettingsScreen extends StatelessWidget {
                 cardColor: cardColor,
                 titleColor: titleColor,
                 icon: Icons.dark_mode_outlined,
+                icon: Icons.dark_mode_outlined,
                 iconColor: const Color(0xFF553DC4),
-                title: 'Dark Mode',
-                subtitle: ctrl.darkModeEnabled.value ? 'Dark theme active' : 'Light theme active',
+                title: 'dark_mode'.tr,
+                subtitle: ctrl.darkModeEnabled.value ? 'dark_active'.tr : 'light_active'.tr,
                 trailing: Switch(
                   value: ctrl.darkModeEnabled.value,
                   onChanged: ctrl.toggleDarkMode,
@@ -53,9 +55,9 @@ class SettingsScreen extends StatelessWidget {
               ),
 
               const SizedBox(height: 20),
-
+              
               // ─── Localisation ───────────────────
-              _sectionLabel('Localisation', titleColor),
+              _sectionLabel('localisation'.tr, titleColor),
               const SizedBox(height: 10),
 
               _settingTile(
@@ -63,8 +65,8 @@ class SettingsScreen extends StatelessWidget {
                 titleColor: titleColor,
                 icon: Icons.language_outlined,
                 iconColor: AppColors.info,
-                title: 'Language',
-                subtitle: 'Choose your preferred language',
+                title: 'language'.tr,
+                subtitle: 'choose_language'.tr,
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -88,8 +90,8 @@ class SettingsScreen extends StatelessWidget {
                 titleColor: titleColor,
                 icon: Icons.currency_exchange,
                 iconColor: AppColors.success,
-                title: 'Currency',
-                subtitle: 'Select display currency',
+                title: 'currency'.tr,
+                subtitle: 'choose_currency'.tr,
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -111,7 +113,7 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(height: 20),
 
               // ─── About ──────────────────────────
-              _sectionLabel('About', titleColor),
+              _sectionLabel('about'.tr, titleColor),
               const SizedBox(height: 10),
 
               _settingTile(
@@ -119,7 +121,7 @@ class SettingsScreen extends StatelessWidget {
                 titleColor: titleColor,
                 icon: Icons.privacy_tip_outlined,
                 iconColor: AppColors.warning,
-                title: 'Privacy Policy',
+                title: 'privacy'.tr,
                 trailing: const Icon(Icons.chevron_right, color: AppColors.textHint, size: 18),
                 onTap: () => _showInfoDialog(
                   title: 'Privacy Policy',
@@ -140,7 +142,7 @@ class SettingsScreen extends StatelessWidget {
                 titleColor: titleColor,
                 icon: Icons.description_outlined,
                 iconColor: AppColors.accent,
-                title: 'Terms of Service',
+                title: 'terms'.tr,
                 trailing: const Icon(Icons.chevron_right, color: AppColors.textHint, size: 18),
                 onTap: () => _showInfoDialog(
                   title: 'Terms of Service',
@@ -161,7 +163,7 @@ class SettingsScreen extends StatelessWidget {
                 titleColor: titleColor,
                 icon: Icons.info_outline,
                 iconColor: AppColors.textSecondary,
-                title: 'App Version',
+                title: 'version'.tr,
                 trailing: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
@@ -281,7 +283,7 @@ class SettingsScreen extends StatelessWidget {
               minimumSize: const Size(double.infinity, 44),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            child: const Text('Close'),
+            child: Text('close'.tr),
           ),
         ],
       ),

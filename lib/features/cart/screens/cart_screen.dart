@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/routes/app_routes.dart';
 import '../controllers/cart_controller.dart';
+import '../../profile/controllers/profile_controller.dart';
 
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
@@ -16,8 +17,8 @@ class CartScreen extends StatelessWidget {
       appBar: AppBar(
         title: Obx(() => Column(
               children: [
-                const Text('Your Cart'),
-                Text('${cartCtrl.itemCount} Items',
+                Text('cart'.tr),
+                Text('${cartCtrl.itemCount} ' + 'items'.tr,
                     style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w400)),
               ],
             )),
@@ -102,7 +103,7 @@ class CartScreen extends StatelessWidget {
                                     style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                                 const SizedBox(height: 4),
                                 Text(
-                                  '\$${item.product.price.toStringAsFixed(2)}  x${item.quantity}',
+                                  '${Get.find<ProfileController>().formatPrice(item.product.price)}  x${item.quantity}',
                                   style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: 14),
                                 ),
                               ],
@@ -154,9 +155,9 @@ class CartScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Total:', style: TextStyle(fontSize: 16)),
+                      Text('total'.tr + ':', style: const TextStyle(fontSize: 16)),
                       Obx(() => Text(
-                            '\$${cartCtrl.total.toStringAsFixed(2)}',
+                            Get.find<ProfileController>().formatPrice(cartCtrl.total),
                             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.primary),
                           )),
                     ],
@@ -166,7 +167,7 @@ class CartScreen extends StatelessWidget {
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: () => Get.toNamed(AppRoutes.shippingAddresses),
-                      child: const Text('Check Out'),
+                      child: Text('checkout'.tr),
                     ),
                   ),
                 ],

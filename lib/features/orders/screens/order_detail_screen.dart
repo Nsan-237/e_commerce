@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/routes/app_routes.dart';
 import '../controllers/order_controller.dart';
+import '../../profile/controllers/profile_controller.dart';
 
 class OrderDetailScreen extends StatelessWidget {
   const OrderDetailScreen({super.key});
@@ -33,7 +34,7 @@ class OrderDetailScreen extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    const Text('Order Status', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                    Text('order_status'.tr, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
                     const SizedBox(height: 4),
                     Text(order.status, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.primary)),
                     const SizedBox(height: 4),
@@ -44,7 +45,7 @@ class OrderDetailScreen extends StatelessWidget {
               const SizedBox(height: 20),
 
               // Items
-              const Text('Items', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              Text('items'.tr, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 12),
               ...order.items.map((item) => Container(
                     margin: const EdgeInsets.only(bottom: 10),
@@ -71,13 +72,14 @@ class OrderDetailScreen extends StatelessWidget {
                               Text(item.product.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                               const SizedBox(height: 4),
                               Text(
-                                'Qty: ${item.quantity}${item.selectedSize.isNotEmpty ? ' • Size: ${item.selectedSize}' : ''}',
+                              Text(
+                                'Qty: ${item.quantity}${item.selectedSize.isNotEmpty ? ' • ' + 'size'.tr + ': ${item.selectedSize}' : ''}',
                                 style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
                               ),
                             ],
                           ),
                         ),
-                        Text('\$${item.totalPrice.toStringAsFixed(2)}',
+                        Text(Get.find<ProfileController>().formatPrice(item.totalPrice),
                             style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
                       ],
                     ),
@@ -112,8 +114,8 @@ class OrderDetailScreen extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Total', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                    Text('\$${order.totalAmount.toStringAsFixed(2)}',
+                    Text('total'.tr, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    Text(Get.find<ProfileController>().formatPrice(order.totalAmount),
                         style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.primary)),
                   ],
                 ),

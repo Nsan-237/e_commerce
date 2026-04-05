@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [1.3.0] — 2026-04-06
+
+### 🌍 Localization & Currency Support
+- **Multi-language Engine**: Implemented GetX Translations supporting English and French.
+- **FCFA (XAF) Support**: Added West African CFA franc as a selectable currency.
+- **Dynamic Price Formatting**: All prices now update automatically based on the selected currency (e.g., handling the FCFA suffix and formatting).
+- **Default Settings**: Set FCFA as the default currency for new users while maintaining the ability to switch.
+
+### 🎨 UI Enhancements
+- **Localized Settings**: Fully translated the Settings and Preferences screens.
+- **Product Details**: Added a missing price display to the Product Detail screen.
+- **Global Refactor**: Updated Home, Cart, Orders, and Search screens to use the new localization and currency system.
+
+---
+
 ## [1.2.0] — 2026-04-06
 
 ### 🚀 Firebase & Web Integration

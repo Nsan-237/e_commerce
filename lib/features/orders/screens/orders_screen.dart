@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/routes/app_routes.dart';
 import '../controllers/order_controller.dart';
+import '../../profile/controllers/profile_controller.dart';
 
 class OrdersScreen extends StatelessWidget {
   const OrdersScreen({super.key});
@@ -12,7 +13,7 @@ class OrdersScreen extends StatelessWidget {
     final ctrl = Get.find<OrderController>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('My Orders')),
+      appBar: AppBar(title: Text('orders'.tr)),
       body: Obx(() {
         if (ctrl.orders.isEmpty) {
           return Center(
@@ -57,7 +58,7 @@ class OrdersScreen extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    Text('${order.items.length} item(s) • \$${order.totalAmount.toStringAsFixed(2)}',
+                    Text('${order.items.length} ' + 'items'.tr + ' • ${Get.find<ProfileController>().formatPrice(order.totalAmount)}',
                         style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                     const SizedBox(height: 4),
                     Text(_dateStr(order.createdAt),

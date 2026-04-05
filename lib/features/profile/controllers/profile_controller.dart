@@ -14,11 +14,11 @@ class ProfileController extends GetxController {
   final RxBool notificationsEnabled = true.obs;
   final RxBool darkModeEnabled = false.obs;
   final RxString selectedLanguage = 'English'.obs;
-  final RxString selectedCurrency = 'USD (\$)'.obs;
+  final RxString selectedCurrency = 'XAF (FCFA)'.obs;
 
   // ─── Available options ──────────────────────────────
   static const List<String> languages = ['English', 'French', 'Arabic', 'Spanish'];
-  static const List<String> currencies = ['USD (\$)', 'EUR (€)', 'GBP (£)', 'NGN (₦)'];
+  static const List<String> currencies = ['XAF (FCFA)', 'USD (\$)', 'EUR (€)', 'GBP (£)', 'NGN (₦)'];
 
   // ─── SharedPreferences keys ─────────────────────────
   static const _kDarkMode = 'dark_mode';
@@ -41,7 +41,7 @@ class ProfileController extends GetxController {
     final dark = prefs.getBool(_kDarkMode) ?? false;
     notificationsEnabled.value = prefs.getBool(_kNotifications) ?? true;
     selectedLanguage.value = prefs.getString(_kLanguage) ?? 'English';
-    selectedCurrency.value = prefs.getString(_kCurrency) ?? 'USD (\$)';
+    selectedCurrency.value = prefs.getString(_kCurrency) ?? 'XAF (FCFA)';
 
     // Apply theme after loading
     darkModeEnabled.value = dark;
@@ -71,8 +71,25 @@ class ProfileController extends GetxController {
 
   Future<void> setLanguage(String lang) async {
     selectedLanguage.value = lang;
+    
+    // Actually update the app locale
+    Get.updateLocale(getLocale());
+    
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kLanguage, lang);
+  }
+
+  Locale getLocale() {
+    switch (selectedLanguage.value) {
+      case 'French':
+        return const Locale('fr', 'FR');
+      case 'Arabic':
+        return const Locale('ar', 'AE');
+      case 'Spanish':
+        return const Locale('es', 'ES');
+      default:
+        return const Locale('en', 'US');
+    }
   }
 
   void showLanguagePicker() {
@@ -95,12 +112,29 @@ class ProfileController extends GetxController {
 
   void showCurrencyPicker() {
     _showOptionSheet(
-      title: 'Select Currency',
+      title: 'select_currency'.tr,
       icon: Icons.currency_exchange,
       options: currencies,
       current: selectedCurrency.value,
       onSelect: (val) => setCurrency(val),
     );
+  }
+
+  // ─── Formatting Helpers ─────────────────────────────
+
+  String formatPrice(double price) {
+    if (selectedCurrency.value.contains('FCFA')) {
+      // For mock simplicity, we'll just append FCFA. 
+      // If actual conversion is needed: (price * 600).toStringAsFixed(0)
+      return '${(price * 600).toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => "${m[1]},")} FCFA';
+    }
+    
+    String symbol = '\$';
+    if (selectedCurrency.value.contains('€')) symbol = '€';
+    if (selectedCurrency.value.contains('£')) symbol = '£';
+    if (selectedCurrency.value.contains('₦')) symbol = '₦';
+    
+    return '$symbol${price.toStringAsFixed(2)}';
   }
 
   // ─── Reusable bottom sheet ──────────────────────────

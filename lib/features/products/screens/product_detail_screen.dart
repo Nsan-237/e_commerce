@@ -5,6 +5,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/routes/app_routes.dart';
 import '../controllers/product_controller.dart';
 import '../../cart/controllers/cart_controller.dart';
+import '../../profile/controllers/profile_controller.dart';
 
 class ProductDetailScreen extends StatelessWidget {
   const ProductDetailScreen({super.key});
@@ -115,10 +116,23 @@ class ProductDetailScreen extends StatelessWidget {
                         Row(
                           children: [
                             Expanded(
-                              child: Text(
-                                product.name,
-                                style: const TextStyle(
-                                    fontSize: 20, fontWeight: FontWeight.w700),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    product.name,
+                                    style: const TextStyle(
+                                        fontSize: 20, fontWeight: FontWeight.w700),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    Get.find<ProfileController>().formatPrice(product.price),
+                                    style: const TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.primary),
+                                  ),
+                                ],
                               ),
                             ),
                             GestureDetector(
@@ -154,9 +168,9 @@ class ProductDetailScreen extends StatelessWidget {
                         ),
                         GestureDetector(
                           onTap: () => Get.toNamed(AppRoutes.productDescription),
-                          child: const Text(
-                            'See More Detail  >',
-                            style: TextStyle(
+                          child: Text(
+                            'see_more'.tr + '  >',
+                            style: const TextStyle(
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 13),
@@ -197,8 +211,8 @@ class ProductDetailScreen extends StatelessWidget {
 
                         // Sizes
                         if (product.sizes.isNotEmpty) ...[
-                          const Text('Size',
-                              style: TextStyle(fontWeight: FontWeight.w600)),
+                          Text('size'.tr,
+                              style: const TextStyle(fontWeight: FontWeight.w600)),
                           const SizedBox(height: 8),
                           Wrap(
                             spacing: 8,
@@ -249,7 +263,7 @@ class ProductDetailScreen extends StatelessWidget {
                                 color: ctrl.selectedColor.value,
                               );
                             },
-                            child: const Text('Add to Cart'),
+                            child: Text('add_to_cart'.tr),
                           ),
                         ),
                       ],

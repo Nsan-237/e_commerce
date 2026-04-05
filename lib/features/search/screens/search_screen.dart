@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../products/controllers/product_controller.dart';
+import '../../profile/controllers/profile_controller.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -32,8 +33,8 @@ class _SearchScreenState extends State<SearchScreen> {
         title: TextField(
           controller: _searchCtrl,
           autofocus: true,
-          decoration: const InputDecoration(
-            hintText: 'Search products...',
+          decoration: InputDecoration(
+            hintText: 'search_product'.tr + '...',
             border: InputBorder.none,
             contentPadding: EdgeInsets.zero,
           ),
@@ -90,7 +91,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                 children: [
                                   Text(p.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                                   const SizedBox(height: 4),
-                                  Text('\$${p.price.toStringAsFixed(2)}', style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600)),
+                                  Text(Get.find<ProfileController>().formatPrice(p.price), style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600)),
                                 ],
                               ),
                             ),

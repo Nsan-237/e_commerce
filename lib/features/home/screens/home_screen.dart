@@ -371,7 +371,7 @@ class HomeScreen extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          '\$${product.price.toStringAsFixed(2)}',
+                          Get.find<ProfileController>().formatPrice(product.price),
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
@@ -381,7 +381,7 @@ class HomeScreen extends StatelessWidget {
                         if (product.hasDiscount) ...[
                           const SizedBox(width: 6),
                           Text(
-                            '\$${product.originalPrice!.toStringAsFixed(0)}',
+                            Get.find<ProfileController>().formatPrice(product.originalPrice!),
                             style: const TextStyle(
                               fontSize: 11,
                               decoration: TextDecoration.lineThrough,

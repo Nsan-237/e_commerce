@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../products/controllers/product_controller.dart';
+import '../../profile/controllers/profile_controller.dart';
 
 class FilteredShowMoreScreen extends StatelessWidget {
   const FilteredShowMoreScreen({super.key});
@@ -67,7 +68,7 @@ class FilteredShowMoreScreen extends StatelessWidget {
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                                Text('\$${p.price.toStringAsFixed(2)}',
+                                Text(Get.find<ProfileController>().formatPrice(p.price),
                                     style: const TextStyle(
                                         fontSize: 15,
                                         fontWeight: FontWeight.w700,
