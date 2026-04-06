@@ -27,7 +27,6 @@ class SettingsScreen extends StatelessWidget {
                 titleColor: titleColor,
                 icon: Icons.notifications_outlined,
                 iconColor: AppColors.primary,
-                iconColor: AppColors.primary,
                 title: 'notifications'.tr,
                 subtitle: ctrl.notificationsEnabled.value
                     ? 'notifications_enabled'.tr
@@ -42,7 +41,6 @@ class SettingsScreen extends StatelessWidget {
               _settingTile(
                 cardColor: cardColor,
                 titleColor: titleColor,
-                icon: Icons.dark_mode_outlined,
                 icon: Icons.dark_mode_outlined,
                 iconColor: const Color(0xFF553DC4),
                 title: 'dark_mode'.tr,
