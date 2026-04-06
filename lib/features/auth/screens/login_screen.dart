@@ -179,6 +179,13 @@ class _LoginScreenState extends State<LoginScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
+                Center(
+                  child: Text(
+                    'developed_by'.tr,
+                    style: const TextStyle(color: AppColors.textHint, fontSize: 11),
+                  ),
+                ),
+                const SizedBox(height: 24),
               ],
             ),
           ),

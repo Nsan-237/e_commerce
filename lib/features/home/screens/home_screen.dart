@@ -7,6 +7,7 @@ import '../controllers/home_controller.dart';
 import '../../products/controllers/product_controller.dart';
 import '../../cart/controllers/cart_controller.dart';
 import '../../../data/models/product_model.dart';
+import '../../profile/controllers/profile_controller.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});

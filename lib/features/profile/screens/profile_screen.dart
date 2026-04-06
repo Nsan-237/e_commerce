@@ -171,6 +171,12 @@ class ProfileScreen extends StatelessWidget {
                 ],
               ),
             ),
+            Center(
+              child: Text(
+                'developed_by'.tr,
+                style: const TextStyle(color: AppColors.textHint, fontSize: 11),
+              ),
+            ),
             const SizedBox(height: 24),
           ],
         ),

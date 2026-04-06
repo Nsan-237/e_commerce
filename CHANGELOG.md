@@ -16,6 +16,7 @@ All notable changes to this project will be documented in this file.
 - **Localized Settings**: Fully translated the Settings and Preferences screens.
 - **Product Details**: Added a missing price display to the Product Detail screen.
 - **Global Refactor**: Updated Home, Cart, Orders, and Search screens to use the new localization and currency system.
+- **Branding**: Added "Developed by Devtool237" attribution to Login and Profile screens.
 
 ---
 
