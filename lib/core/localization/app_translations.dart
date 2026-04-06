@@ -37,7 +37,6 @@ class AppTranslations extends Translations {
           'search_product': 'Search product',
           'checkout': 'Checkout',
           'total': 'Total',
-          'developed_by': 'Developed by Devtool237',
         },
         'fr': {
           'settings': 'Paramètres',
@@ -73,7 +72,6 @@ class AppTranslations extends Translations {
           'search_product': 'Rechercher un produit',
           'checkout': 'Paiement',
           'total': 'Total',
-          'developed_by': 'Développé par Devtool237',
         },
       };
 }
