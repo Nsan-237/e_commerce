@@ -34,8 +34,8 @@ void main() async {
   }
 
   runApp(
-    DevicePreview(                    // ← WRAP HERE
-      enabled: !kReleaseMode,
+    DevicePreview(
+      enabled: kIsWeb && !kReleaseMode,
       builder: (context) => MyApp(initialRoute: initialRoute),
     ),
   );

@@ -17,6 +17,7 @@ All notable changes to this project will be documented in this file.
 - **Product Details**: Added a missing price display to the Product Detail screen.
 - **Global Refactor**: Updated Home, Cart, Orders, and Search screens to use the new localization and currency system.
 - **Branding**: Added "Developed by Devtool237" attribution to Login and Profile screens.
+- **Optimization**: Disabled Device Preview on mobile/desktop to show real UI, keeping it enabled for Web only.
 
 ---
 
