@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
 import '../../../data/models/user_model.dart';
 import '../../../data/models/address_model.dart';
 import '../../../data/mock/mock_data.dart';
@@ -8,6 +10,8 @@ import '../../../app/theme/app_theme.dart';
 import '../../auth/controllers/auth_controller.dart';
 
 class ProfileController extends GetxController {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
   final RxList<AddressModel> addresses = <AddressModel>[].obs;
   final Rx<AddressModel?> selectedAddress = Rx<AddressModel?>(null);
 
@@ -29,9 +33,46 @@ class ProfileController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    addresses.assignAll(MockData.addresses);
-    selectedAddress.value = addresses.firstWhereOrNull((a) => a.isDefault);
     _loadPreferences();
+
+    // React to auth changes — load addresses when user logs in/out
+    final authCtrl = Get.find<AuthController>();
+    ever(authCtrl.currentUser, (_) => _listenToAddresses());
+
+    if (authCtrl.currentUser.value != null) {
+      _listenToAddresses();
+    } else {
+      // Fallback to mock addresses for logged-out/demo state
+      addresses.assignAll(MockData.addresses);
+      selectedAddress.value = addresses.firstWhereOrNull((a) => a.isDefault);
+    }
+  }
+
+  /// Streams the user's saved addresses from Firestore.
+  void _listenToAddresses() {
+    final uid = Get.find<AuthController>().currentUser.value?.id;
+    if (uid == null || uid.isEmpty) {
+      addresses.assignAll(MockData.addresses);
+      selectedAddress.value = addresses.firstWhereOrNull((a) => a.isDefault);
+      return;
+    }
+
+    _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('addresses')
+        .snapshots()
+        .listen((snapshot) {
+      final loaded = snapshot.docs
+          .map((doc) => AddressModel.fromJson(doc.data()))
+          .toList();
+      addresses.assignAll(loaded);
+      // Keep selected address in sync
+      if (selectedAddress.value == null || !addresses.any((a) => a.id == selectedAddress.value?.id)) {
+        selectedAddress.value = addresses.firstWhereOrNull((a) => a.isDefault) ?? 
+            (addresses.isNotEmpty ? addresses.first : null);
+      }
+    });
   }
 
   // ─── Persistence ────────────────────────────────────
@@ -234,15 +275,51 @@ class ProfileController extends GetxController {
 
   void selectAddress(AddressModel address) => selectedAddress.value = address;
 
-  void addAddress(AddressModel address) {
-    addresses.add(address);
-    if (addresses.length == 1) selectedAddress.value = address;
+  Future<void> addAddress(AddressModel addr) async {
+    final uid = Get.find<AuthController>().currentUser.value?.id;
+    final id = addr.id.isNotEmpty ? addr.id : const Uuid().v4();
+    final resolved = AddressModel(
+      id: id,
+      label: addr.label,
+      fullName: addr.fullName,
+      phone: addr.phone,
+      addressLine1: addr.addressLine1,
+      addressLine2: addr.addressLine2,
+      city: addr.city,
+      state: addr.state,
+      zipCode: addr.zipCode,
+      country: addr.country,
+      isDefault: addr.isDefault,
+    );
+
+    if (uid != null && uid.isNotEmpty) {
+      await _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('addresses')
+          .doc(id)
+          .set(resolved.toJson());
+    } else {
+      // Offline fallback (demo mode)
+      addresses.add(resolved);
+      if (addresses.length == 1) selectedAddress.value = resolved;
+    }
   }
 
-  void removeAddress(String id) {
-    addresses.removeWhere((a) => a.id == id);
-    if (selectedAddress.value?.id == id) {
-      selectedAddress.value = addresses.isNotEmpty ? addresses[0] : null;
+  Future<void> removeAddress(String id) async {
+    final uid = Get.find<AuthController>().currentUser.value?.id;
+    if (uid != null && uid.isNotEmpty) {
+      await _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('addresses')
+          .doc(id)
+          .delete();
+    } else {
+      addresses.removeWhere((a) => a.id == id);
+      if (selectedAddress.value?.id == id) {
+        selectedAddress.value = addresses.isNotEmpty ? addresses[0] : null;
+      }
     }
   }
 }

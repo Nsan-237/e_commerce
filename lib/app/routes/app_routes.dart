@@ -21,6 +21,7 @@ class AppRoutes {
 
   static const String shippingAddresses = '/shipping-addresses';
   static const String addShippingAddress = '/add-shipping-address';
+  static const String checkout = '/checkout';
 
   static const String orders = '/orders';
   static const String orderDetail = '/order-detail';

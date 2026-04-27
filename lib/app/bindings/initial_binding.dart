@@ -10,12 +10,27 @@ import '../../features/main/controllers/main_controller.dart';
 class InitialBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<AuthController>(() => AuthController(), fenix: true);
-    Get.lazyPut<MainController>(() => MainController(), fenix: true);
-    Get.lazyPut<HomeController>(() => HomeController(), fenix: true);
-    Get.lazyPut<ProductController>(() => ProductController(), fenix: true);
+    // ⚠️ AuthController is already registered in main() before runApp.
+    // Do NOT re-register it here.
+
+    // ProductController starts the Firestore stream immediately
+    Get.put<ProductController>(ProductController(), permanent: true);
+
+    // HomeController listens to ProductController via ever()
+    Get.put<HomeController>(HomeController(), permanent: true);
+
+    // ProfileController and OrderController use AuthController
+    // ProfileController may already exist from GetBuilder in MyApp,
+    // so use putIfAbsent pattern:
+    if (!Get.isRegistered<ProfileController>()) {
+      Get.put<ProfileController>(ProfileController(), permanent: true);
+    }
+    Get.put<OrderController>(OrderController(), permanent: true);
+
+    // No dependencies — can stay lazy
     Get.lazyPut<CartController>(() => CartController(), fenix: true);
-    Get.lazyPut<OrderController>(() => OrderController(), fenix: true);
-    Get.lazyPut<ProfileController>(() => ProfileController(), fenix: true);
+    Get.lazyPut<MainController>(() => MainController(), fenix: true);
   }
 }
+
+

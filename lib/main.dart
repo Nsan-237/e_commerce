@@ -5,12 +5,14 @@ import 'package:device_preview/device_preview.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
+import 'data/services/firestore_seeder.dart';
 
 import 'app/theme/app_theme.dart';
 import 'app/routes/app_routes.dart';
 import 'app/routes/app_pages.dart';
 import 'app/bindings/initial_binding.dart';
 import 'core/constants/app_constants.dart';
+import 'features/auth/controllers/auth_controller.dart';
 import 'features/profile/controllers/profile_controller.dart';
 import 'core/services/notification_service.dart';
 import 'core/localization/app_translations.dart';
@@ -22,7 +24,19 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
+  // 🌱 One-time seeder: uploads mock products to Firestore.
+  // We run this asynchronously (fire-and-forget) so it DOES NOT block
+  // the app from starting up and showing the first screen!
+  FirestoreSeeder.seedProducts().catchError((e) {
+    debugPrint('🌱 [Seeder] Skipped — check Firestore rules. Error: $e');
+  });
+
   await NotificationService.init();
+
+  // ⚠️ AuthController must be registered before any controller that depends on it.
+  // GetBuilder<ProfileController> in MyApp creates ProfileController before
+  // InitialBinding runs, so AuthController must already exist.
+  Get.put<AuthController>(AuthController(), permanent: true);
 
   final prefs = await SharedPreferences.getInstance();
   final hasOnboarded = prefs.getBool(AppConstants.keyOnboarded) ?? false;

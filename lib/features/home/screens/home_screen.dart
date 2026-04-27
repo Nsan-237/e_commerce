@@ -205,22 +205,38 @@ class HomeScreen extends StatelessWidget {
               // ─── Popular Products ──────────────
               _sectionHeader('Popular Products', () => Get.toNamed(AppRoutes.showMore)),
               const SizedBox(height: 12),
-              Obx(() => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        childAspectRatio: 0.72,
-                        crossAxisSpacing: 14,
-                        mainAxisSpacing: 14,
-                      ),
-                      itemCount: homeCtrl.products.length,
-                      itemBuilder: (_, i) =>
-                          _productCard(homeCtrl.products[i], productCtrl),
+              Obx(() {
+                if (productCtrl.isLoading.value) {
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 40),
+                    child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                  );
+                }
+                if (productCtrl.products.isEmpty) {
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 40),
+                    child: Center(
+                      child: Text('No products available', style: TextStyle(color: Colors.grey)),
                     ),
-                  )),
+                  );
+                }
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      childAspectRatio: 0.72,
+                      crossAxisSpacing: 14,
+                      mainAxisSpacing: 14,
+                    ),
+                    itemCount: homeCtrl.products.length,
+                    itemBuilder: (_, i) =>
+                        _productCard(homeCtrl.products[i], productCtrl),
+                  ),
+                );
+              }),
               const SizedBox(height: 24),
             ],
           ),

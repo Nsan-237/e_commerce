@@ -3,8 +3,6 @@ import 'package:get/get.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../profile/controllers/profile_controller.dart';
-import '../../cart/controllers/cart_controller.dart';
-import '../../orders/controllers/order_controller.dart';
 
 class ShippingAddressesScreen extends StatelessWidget {
   const ShippingAddressesScreen({super.key});
@@ -70,12 +68,9 @@ class ShippingAddressesScreen extends StatelessWidget {
                                       ],
                                     ),
                                   ),
-                                  // ignore: deprecated_member_use
                                   Radio<String>(
                                     value: addr.id,
-                                    // ignore: deprecated_member_use
                                     groupValue: profileCtrl.selectedAddress.value?.id,
-                                    // ignore: deprecated_member_use
                                     onChanged: (_) => profileCtrl.selectAddress(addr),
                                     activeColor: AppColors.primary,
                                   ),
@@ -101,20 +96,9 @@ class ShippingAddressesScreen extends StatelessWidget {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: profileCtrl.selectedAddress.value != null
-                        ? () {
-                            final cartCtrl = Get.find<CartController>();
-                            final orderCtrl = Get.find<OrderController>();
-                            orderCtrl.placeOrder(
-                              items: cartCtrl.items.toList(),
-                              address: profileCtrl.selectedAddress.value!,
-                            );
-                            Get.offAllNamed(AppRoutes.main);
-                            Get.snackbar('Order Placed! 🎉', 'Your order has been placed successfully',
-                                backgroundColor: AppColors.success, colorText: Colors.white,
-                                snackPosition: SnackPosition.BOTTOM, margin: const EdgeInsets.all(12));
-                          }
+                        ? () => Get.toNamed(AppRoutes.checkout)
                         : null,
-                    child: const Text('Confirm Order (COD)'),
+                    child: const Text('Proceed to Checkout'),
                   ),
                 ),
               ),
@@ -123,3 +107,4 @@ class ShippingAddressesScreen extends StatelessWidget {
     );
   }
 }
+

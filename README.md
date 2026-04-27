@@ -4,6 +4,17 @@
 
 ---
 
+## 👔 Investor Pitch & Demo Mode
+> [!CAUTION]
+> **Mobile Money Demo Constraints**
+> The application is currently configured for investor demonstrations in a **Sandbox Environment**.
+> - **We had to do this:** Cap all checkout API requests to **10 XAF** in `CheckoutController` (regardless of the actual cart total). The Campay Sandbox rejects any payload over 25 XAF (`400 Bad Request`). This ensures the live payment flow completes perfectly during pitches.
+> - **We had to do this:** Restrict demonstrations to Sandbox test numbers only (`237677777777` for MTN, `237699999999` for Orange).
+>
+> **Transition to Production (`Go Live`)**: Once approved for commercial usage, these temporary constraints will be removed. The Campay API url will switch from `demo.campay.net` to `campay.net` and transaction payload caps will be lifted to process real currency across all valid user phone numbers.
+
+---
+
 ## ✨ Features
 
 - 🎨 Kick-Ass UI + Smooth UX

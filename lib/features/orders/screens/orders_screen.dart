@@ -15,6 +15,10 @@ class OrdersScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text('orders'.tr)),
       body: Obx(() {
+        if (ctrl.isLoading.value) {
+          return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+        }
+
         if (ctrl.orders.isEmpty) {
           return Center(
             child: Column(
