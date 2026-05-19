@@ -16,6 +16,7 @@ import '../../features/cart/screens/cart_screen.dart';
 import '../../features/shipping/screens/shipping_addresses_screen.dart';
 import '../../features/shipping/screens/add_shipping_address_screen.dart';
 import '../../features/checkout/screens/checkout_screen.dart';
+import '../../features/checkout/screens/order_success_screen.dart';
 import '../../features/orders/screens/orders_screen.dart';
 import '../../features/orders/screens/order_detail_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
@@ -46,6 +47,7 @@ class AppPages {
     GetPage(name: AppRoutes.shippingAddresses, page: () => const ShippingAddressesScreen()),
     GetPage(name: AppRoutes.addShippingAddress, page: () => const AddShippingAddressScreen()),
     GetPage(name: AppRoutes.checkout, page: () => const CheckoutScreen()),
+    GetPage(name: AppRoutes.orderSuccess, page: () => const OrderSuccessScreen()),
     GetPage(name: AppRoutes.orders, page: () => const OrdersScreen()),
     GetPage(name: AppRoutes.orderDetail, page: () => const OrderDetailScreen()),
     GetPage(name: AppRoutes.profile, page: () => const ProfileScreen()),

@@ -174,14 +174,12 @@ class CheckoutController extends GetxController {
       paymentMethod: _paymentMethodLabel,
     );
 
-    Get.offAllNamed(AppRoutes.main);
-    Get.snackbar(
-      'Order Placed! 🎉',
-      'Your order has been placed via $_paymentMethodLabel',
-      backgroundColor: AppColors.success,
-      colorText: Colors.white,
-      snackPosition: SnackPosition.BOTTOM,
-      margin: const EdgeInsets.all(12),
+    Get.offAllNamed(
+      AppRoutes.orderSuccess,
+      arguments: {
+        'orderId': orderCtrl.selectedOrder.value?.id,
+        'paymentMethod': _paymentMethodLabel,
+      },
     );
   }
 }

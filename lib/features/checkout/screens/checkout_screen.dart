@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/routes/app_routes.dart';
 import '../../cart/controllers/cart_controller.dart';
 import '../../profile/controllers/profile_controller.dart';
 import '../controllers/checkout_controller.dart';
@@ -113,6 +114,59 @@ class CheckoutScreen extends StatelessWidget {
                             Text(address.phone,
                                 style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                           ],
+                        ),
+                      )
+                    else
+                      GestureDetector(
+                        onTap: () => Get.toNamed(AppRoutes.shippingAddresses),
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(18),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withValues(alpha: 0.05),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: AppColors.primary.withValues(alpha: 0.4),
+                              style: BorderStyle.solid,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Icon(Icons.add_location_alt_outlined,
+                                    color: AppColors.primary, size: 22),
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Add a Shipping Address',
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 14,
+                                          color: AppColors.primary),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    const Text(
+                                      'Tap to add where you\'d like your order delivered',
+                                      style: TextStyle(
+                                          color: AppColors.textSecondary, fontSize: 12),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Icon(Icons.chevron_right_rounded,
+                                  color: AppColors.primary),
+                            ],
+                          ),
                         ),
                       ),
 

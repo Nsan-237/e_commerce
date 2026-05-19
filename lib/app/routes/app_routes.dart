@@ -23,6 +23,7 @@ class AppRoutes {
   static const String addShippingAddress = '/add-shipping-address';
   static const String checkout = '/checkout';
 
+  static const String orderSuccess = '/order-success';
   static const String orders = '/orders';
   static const String orderDetail = '/order-detail';
 

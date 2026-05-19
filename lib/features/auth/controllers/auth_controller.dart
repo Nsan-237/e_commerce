@@ -100,7 +100,7 @@ class AuthController extends GetxController {
       await _auth.signInWithEmailAndPassword(email: email, password: password);
       // _onAuthStateChanged will handle fetching the user, but we can await it here to ensure data is ready
       await _fetchUserData(_auth.currentUser!.uid);
-      Get.offAllNamed(AppRoutes.main);
+      Get.offAllNamed(AppRoutes.loginSuccess);
     } on FirebaseAuthException catch (e) {
       Get.snackbar('Login Failed', e.message ?? 'An error occurred');
     } catch (e) {
@@ -212,8 +212,8 @@ class AuthController extends GetxController {
       }
 
       await _fetchUserData(userCredential.user!.uid);
-      Get.offAllNamed(AppRoutes.main);
-      
+      Get.offAllNamed(AppRoutes.loginSuccess);
+
     } on FirebaseAuthException catch (e) {
       Get.snackbar('Google Login Failed', e.message ?? 'An error occurred');
     } catch (e) {
