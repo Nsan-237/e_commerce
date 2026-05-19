@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 /// Service that communicates with the Campay REST API for Mobile Money payments.
 /// API Docs: https://demo.campay.net/api-docs/
@@ -9,28 +10,30 @@ import 'package:flutter/foundation.dart';
 /// 2. requestPayment()  → push a USSD prompt to the user's phone
 /// 3. checkStatus()     → poll until SUCCESSFUL or FAILED
 class CampayService {
-  // ── Sandbox credentials ────────────────────────────────
-  // ⚠️ For production, move these to a secure backend or .env file.
-  static const String _baseUrl = 'https://demo.campay.net/api';
-  static const String _appUsername =
-      'iQKl00GnoU0-2ZTTNOAcDlLmnHUwXHp5hGqy0jOxjcmqlkTmZGSnCWWiXgUUCRKoWMikrK-EDm4beRfCcyUykg';
-  static const String _appPassword =
-      '1mLxE5E3zlpcqJoDta1Dxxnxo4A0a66JAJYH0ResIP_iFVdqiRNpOptTMEYS5L348QIO2O7iLGu2-PnGv34k4g';
+  // ── Credentials from .env ──────────────────────────────
+  static String get _baseUrl {
+    final env = dotenv.env['CAMPAY_ENV'];
+    return (env == 'production') ? 'https://www.campay.net/api' : 'https://demo.campay.net/api';
+  }
+
+  static String get _appUsername => dotenv.env['CAMPAY_USERNAME'] ?? '';
+  static String get _appPassword => dotenv.env['CAMPAY_PASSWORD'] ?? '';
 
   static final Dio _dio = Dio(BaseOptions(
-    baseUrl: _baseUrl,
     connectTimeout: const Duration(seconds: 15),
     receiveTimeout: const Duration(seconds: 15),
     headers: {'Content-Type': 'application/json'},
   ));
 
+
   /// Step 1: Exchange username/password for a Bearer token.
   static Future<String?> getToken() async {
     try {
-      final response = await _dio.post('/token/', data: {
+      final response = await _dio.post('$_baseUrl/token/', data: {
         'username': _appUsername,
         'password': _appPassword,
       });
+
 
       final token = response.data['token'] as String?;
       debugPrint('💳 [Campay] Token obtained: ${token?.substring(0, 10)}...');
@@ -56,7 +59,7 @@ class CampayService {
   }) async {
     try {
       final response = await _dio.post(
-        '/collect/',
+        '$_baseUrl/collect/',
         data: {
           'amount': amount.toString(),
           'currency': 'XAF',
@@ -93,7 +96,8 @@ class CampayService {
   }) async {
     try {
       final response = await _dio.get(
-        '/transaction/$reference/',
+        '$_baseUrl/transaction/$reference/',
+
         options: Options(headers: {
           'Authorization': 'Token $token',
         }),

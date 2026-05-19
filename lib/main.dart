@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'data/services/firestore_seeder.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'app/theme/app_theme.dart';
 import 'app/routes/app_routes.dart';
@@ -23,6 +24,8 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  await dotenv.load(fileName: ".env");
 
   // 🌱 One-time seeder: uploads mock products to Firestore.
   // We run this asynchronously (fire-and-forget) so it DOES NOT block
