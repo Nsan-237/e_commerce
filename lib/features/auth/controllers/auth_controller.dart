@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth_platform_interface/firebase_auth_platform_interface.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/constants/app_constants.dart';
@@ -21,6 +23,9 @@ class AuthController extends GetxController {
   final RxBool isLoggedIn = false.obs;
   final RxBool isLoading = false.obs;
   String? verificationId;
+
+  // Web-only: holds the ConfirmationResult from signInWithPhoneNumber
+  ConfirmationResult? _webConfirmationResult;
 
   @override
   void onInit() {
@@ -227,30 +232,75 @@ class AuthController extends GetxController {
   Future<void> sendPhoneOtp(String phoneNumber) async {
     try {
       isLoading.value = true;
-      await _auth.verifyPhoneNumber(
-        phoneNumber: phoneNumber,
-        verificationCompleted: (PhoneAuthCredential credential) async {
-          // Auto-resolution on Android
-          try {
-            UserCredential userCredential = await _auth.signInWithCredential(credential);
-            await handlePhoneUserLogin(userCredential);
-          } catch (e) {
-            Get.snackbar('Error', 'Auto-verification failed: ${e.toString()}');
-          }
-        },
-        verificationFailed: (FirebaseAuthException e) {
-          isLoading.value = false;
-          Get.snackbar('Verification Failed', e.message ?? 'Unknown error occurred');
-        },
-        codeSent: (String verId, int? resendToken) {
-          isLoading.value = false;
-          verificationId = verId;
-          Get.toNamed(AppRoutes.otpVerification);
-        },
-        codeAutoRetrievalTimeout: (String verId) {
-          verificationId = verId;
-        },
-      );
+
+      if (kIsWeb) {
+        // ── Flutter WEB: invisible reCAPTCHA (no container = auto invisible) ──
+        // Get the platform-level FirebaseAuthPlatform instance (required by RecaptchaVerifier)
+        final authPlatform = FirebaseAuthPlatform.instanceFor(
+          app: _auth.app,
+          pluginConstants: const {},
+        );
+
+        final recaptchaVerifier = RecaptchaVerifier(
+          auth: authPlatform,
+          // No container → Firebase auto-creates an invisible reCAPTCHA element
+          onSuccess: () => debugPrint('reCAPTCHA verified ✅'),
+          onError: (FirebaseAuthException e) {
+            isLoading.value = false;
+            Get.snackbar('reCAPTCHA Error', e.message ?? 'Verification failed');
+          },
+          onExpired: () {
+            isLoading.value = false;
+            Get.snackbar('reCAPTCHA Expired', 'Please try again');
+          },
+        );
+
+        _webConfirmationResult = await _auth.signInWithPhoneNumber(
+          phoneNumber,
+          recaptchaVerifier,
+        );
+
+        isLoading.value = false;
+        Get.toNamed(AppRoutes.otpVerification);
+
+      } else if (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS) {
+        // ── Android / iOS: use verifyPhoneNumber ──
+        await _auth.verifyPhoneNumber(
+          phoneNumber: phoneNumber,
+          verificationCompleted: (PhoneAuthCredential credential) async {
+            try {
+              final userCredential =
+                  await _auth.signInWithCredential(credential);
+              await handlePhoneUserLogin(userCredential);
+            } catch (e) {
+              Get.snackbar('Error', 'Auto-verification failed: ${e.toString()}');
+            }
+          },
+          verificationFailed: (FirebaseAuthException e) {
+            isLoading.value = false;
+            Get.snackbar(
+                'Verification Failed', e.message ?? 'Unknown error occurred');
+          },
+          codeSent: (String verId, int? resendToken) {
+            isLoading.value = false;
+            verificationId = verId;
+            Get.toNamed(AppRoutes.otpVerification);
+          },
+          codeAutoRetrievalTimeout: (String verId) {
+            verificationId = verId;
+          },
+        );
+
+      } else {
+        // ── Windows / Linux / macOS: Phone auth not supported ──
+        isLoading.value = false;
+        Get.snackbar(
+          'Not Supported',
+          'Phone sign-in is only supported on Web, Android, and iOS.',
+          duration: const Duration(seconds: 4),
+        );
+      }
     } catch (e) {
       isLoading.value = false;
       Get.snackbar('Error', 'Failed to send OTP: ${e.toString()}');
@@ -258,22 +308,36 @@ class AuthController extends GetxController {
   }
 
   Future<void> verifyOtpAndLogin(String smsCode) async {
-    if (verificationId == null) {
-      Get.snackbar('Error', 'Verification ID is missing. Try sending OTP again.');
-      return;
-    }
-
     try {
       isLoading.value = true;
-      PhoneAuthCredential credential = PhoneAuthProvider.credential(
-        verificationId: verificationId!,
-        smsCode: smsCode,
-      );
 
-      UserCredential userCredential = await _auth.signInWithCredential(credential);
-      await handlePhoneUserLogin(userCredential);
+      if (kIsWeb) {
+        // ── Flutter WEB: confirm with the ConfirmationResult ──
+        if (_webConfirmationResult == null) {
+          Get.snackbar('Error', 'Session expired. Please request the code again.');
+          isLoading.value = false;
+          return;
+        }
+        final UserCredential userCredential =
+            await _webConfirmationResult!.confirm(smsCode);
+        await handlePhoneUserLogin(userCredential);
+      } else {
+        // ── Android / iOS: use PhoneAuthCredential ──
+        if (verificationId == null) {
+          Get.snackbar('Error', 'Verification ID is missing. Try sending OTP again.');
+          isLoading.value = false;
+          return;
+        }
+        final PhoneAuthCredential credential = PhoneAuthProvider.credential(
+          verificationId: verificationId!,
+          smsCode: smsCode,
+        );
+        final UserCredential userCredential =
+            await _auth.signInWithCredential(credential);
+        await handlePhoneUserLogin(userCredential);
+      }
     } on FirebaseAuthException {
-      Get.snackbar('Verification Failed', 'Invalid OTP code.');
+      Get.snackbar('Verification Failed', 'Invalid OTP code. Please try again.');
     } catch (e) {
       Get.snackbar('Error', e.toString());
     } finally {

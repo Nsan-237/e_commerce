@@ -31,9 +31,19 @@
 
   <title>e_commerce</title>
   <link rel="manifest" href="manifest.json">
-  <meta name="google-signin-client_id" content="YOUR_WEB_CLIENT_ID.apps.googleusercontent.com">
+  <meta name="google-signin-client_id" content="763983707869-hlvrloi44984h9p65lm3tjrvpdhm6raf.apps.googleusercontent.com">
+
+  <!-- Firebase SDK for web (required for reCAPTCHA phone auth on web) -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+  <script>
+    // reCAPTCHA container used by Firebase phone auth on web
+    window.recaptchaVerifierReady = false;
+  </script>
 </head>
 <body>
+  <!-- Hidden reCAPTCHA container required by Firebase Phone Auth on Flutter Web -->
+  <div id="recaptcha-container" style="display:none;"></div>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
