@@ -20,6 +20,7 @@ class AuthController extends GetxController {
   final Rx<UserModel?> currentUser = Rx<UserModel?>(null);
   final RxBool isLoggedIn = false.obs;
   final RxBool isLoading = false.obs;
+  String? verificationId;
 
   @override
   void onInit() {
@@ -221,5 +222,79 @@ class AuthController extends GetxController {
     } finally {
       isLoading.value = false;
     }
+  }
+
+  Future<void> sendPhoneOtp(String phoneNumber) async {
+    try {
+      isLoading.value = true;
+      await _auth.verifyPhoneNumber(
+        phoneNumber: phoneNumber,
+        verificationCompleted: (PhoneAuthCredential credential) async {
+          // Auto-resolution on Android
+          try {
+            UserCredential userCredential = await _auth.signInWithCredential(credential);
+            await handlePhoneUserLogin(userCredential);
+          } catch (e) {
+            Get.snackbar('Error', 'Auto-verification failed: ${e.toString()}');
+          }
+        },
+        verificationFailed: (FirebaseAuthException e) {
+          isLoading.value = false;
+          Get.snackbar('Verification Failed', e.message ?? 'Unknown error occurred');
+        },
+        codeSent: (String verId, int? resendToken) {
+          isLoading.value = false;
+          verificationId = verId;
+          Get.toNamed(AppRoutes.otpVerification);
+        },
+        codeAutoRetrievalTimeout: (String verId) {
+          verificationId = verId;
+        },
+      );
+    } catch (e) {
+      isLoading.value = false;
+      Get.snackbar('Error', 'Failed to send OTP: ${e.toString()}');
+    }
+  }
+
+  Future<void> verifyOtpAndLogin(String smsCode) async {
+    if (verificationId == null) {
+      Get.snackbar('Error', 'Verification ID is missing. Try sending OTP again.');
+      return;
+    }
+
+    try {
+      isLoading.value = true;
+      PhoneAuthCredential credential = PhoneAuthProvider.credential(
+        verificationId: verificationId!,
+        smsCode: smsCode,
+      );
+
+      UserCredential userCredential = await _auth.signInWithCredential(credential);
+      await handlePhoneUserLogin(userCredential);
+    } on FirebaseAuthException {
+      Get.snackbar('Verification Failed', 'Invalid OTP code.');
+    } catch (e) {
+      Get.snackbar('Error', e.toString());
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> handlePhoneUserLogin(UserCredential userCredential) async {
+    if (userCredential.additionalUserInfo?.isNewUser == true) {
+      final uid = userCredential.user!.uid;
+      final newUser = UserModel(
+        id: uid,
+        name: 'User ${uid.substring(0, 5)}',
+        email: '',
+        phone: userCredential.user!.phoneNumber ?? '',
+      );
+
+      await _firestore.collection('users').doc(uid).set(newUser.toJson());
+    }
+
+    await _fetchUserData(userCredential.user!.uid);
+    Get.offAllNamed(AppRoutes.loginSuccess);
   }
 }

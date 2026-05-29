@@ -34,7 +34,7 @@ class _SearchScreenState extends State<SearchScreen> {
           controller: _searchCtrl,
           autofocus: true,
           decoration: InputDecoration(
-            hintText: 'search_product'.tr + '...',
+            hintText: '${'search_product'.tr}...',
             border: InputBorder.none,
             contentPadding: EdgeInsets.zero,
           ),

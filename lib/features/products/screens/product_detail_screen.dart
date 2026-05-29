@@ -169,7 +169,7 @@ class ProductDetailScreen extends StatelessWidget {
                         GestureDetector(
                           onTap: () => Get.toNamed(AppRoutes.productDescription),
                           child: Text(
-                            'see_more'.tr + '  >',
+                            '${'see_more'.tr}  >',
                             style: const TextStyle(
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.w600,

@@ -100,6 +100,7 @@ class CheckoutController extends GetxController {
   }) async {
     final phone = _formatPhone(phoneController.text.trim());
     final cartCtrl = Get.find<CartController>();
+    // ignore: unused_local_variable
     final amount = cartCtrl.total.toInt(); // Campay expects integer XAF
 
     // ── Step 1: Get auth token ──

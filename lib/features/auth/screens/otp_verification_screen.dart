@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'dart:async';
 import '../../../app/theme/app_colors.dart';
-import '../../../app/routes/app_routes.dart';
+import '../controllers/auth_controller.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
   const OtpVerificationScreen({super.key});
@@ -13,6 +13,7 @@ class OtpVerificationScreen extends StatefulWidget {
 }
 
 class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
+  final AuthController _auth = Get.find<AuthController>();
   final List<TextEditingController> _controllers =
       List.generate(6, (_) => TextEditingController());
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
@@ -57,7 +58,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     // Auto-verify when all filled
     final otp = _controllers.map((c) => c.text).join();
     if (otp.length == 6) {
-      Get.offAllNamed(AppRoutes.loginSuccess);
+      _auth.verifyOtpAndLogin(otp);
     }
   }
 
@@ -103,13 +104,27 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                     ),
             ),
             const SizedBox(height: 32),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () => Get.offAllNamed(AppRoutes.loginSuccess),
-                child: const Text('Verify'),
-              ),
-            ),
+            Obx(() => SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _auth.isLoading.value
+                        ? null
+                        : () {
+                            final otp = _controllers.map((c) => c.text).join();
+                            if (otp.length == 6) {
+                              _auth.verifyOtpAndLogin(otp);
+                            } else {
+                              Get.snackbar('Error', 'Please enter all 6 digits');
+                            }
+                          },
+                    child: _auth.isLoading.value
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                        : const Text('Verify'),
+                  ),
+                )),
           ],
         ),
       ),

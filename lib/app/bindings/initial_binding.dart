@@ -4,7 +4,6 @@ import '../../features/products/controllers/product_controller.dart';
 import '../../features/orders/controllers/order_controller.dart';
 import '../../features/profile/controllers/profile_controller.dart';
 import '../../features/home/controllers/home_controller.dart';
-import '../../features/auth/controllers/auth_controller.dart';
 import '../../features/main/controllers/main_controller.dart';
 
 class InitialBinding extends Bindings {

@@ -72,7 +72,7 @@ class OrderDetailScreen extends StatelessWidget {
                               Text(item.product.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                               const SizedBox(height: 4),
                               Text(
-                                'Qty: ${item.quantity}${item.selectedSize.isNotEmpty ? ' • ' + 'size'.tr + ': ${item.selectedSize}' : ''}',
+                                'Qty: ${item.quantity}${item.selectedSize.isNotEmpty ? ' • ${'size'.tr}: ${item.selectedSize}' : ''}',
                                 style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
                               ),
                             ],

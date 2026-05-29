@@ -18,7 +18,7 @@ class CartScreen extends StatelessWidget {
         title: Obx(() => Column(
               children: [
                 Text('cart'.tr),
-                Text('${cartCtrl.itemCount} ' + 'items'.tr,
+                Text('${cartCtrl.itemCount} ${'items'.tr}',
                     style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w400)),
               ],
             )),
@@ -155,7 +155,7 @@ class CartScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('total'.tr + ':', style: const TextStyle(fontSize: 16)),
+                      Text('${'total'.tr}:', style: const TextStyle(fontSize: 16)),
                       Obx(() => Text(
                             Get.find<ProfileController>().formatPrice(cartCtrl.total),
                             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.primary),

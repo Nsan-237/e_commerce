@@ -62,7 +62,7 @@ class OrdersScreen extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    Text('${order.items.length} ' + 'items'.tr + ' • ${Get.find<ProfileController>().formatPrice(order.totalAmount)}',
+                    Text('${order.items.length} ${'items'.tr} • ${Get.find<ProfileController>().formatPrice(order.totalAmount)}',
                         style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                     const SizedBox(height: 4),
                     Text(_dateStr(order.createdAt),

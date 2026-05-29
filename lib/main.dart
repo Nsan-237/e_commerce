@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:device_preview/device_preview.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'firebase_options.dart';
 import 'data/services/firestore_seeder.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -23,6 +24,11 @@ void main() async {
   
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
+  );
+  // Ensure reCAPTCHA verification is enabled (disable testing mode) and force reCAPTCHA flow
+  await FirebaseAuth.instance.setSettings(
+    appVerificationDisabledForTesting: false,
+    //forceRecaptchaFlow: true,
   );
 
   await dotenv.load(fileName: ".env");

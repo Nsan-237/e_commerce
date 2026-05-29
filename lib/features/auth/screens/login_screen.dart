@@ -161,7 +161,17 @@ class _LoginScreenState extends State<LoginScreen> {
                     label: const Text('Continue with Google'),
                   ),
                 ),
-                const SizedBox(height: 40),
+                const SizedBox(height: 12),
+                // Phone Sign In
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => Get.toNamed(AppRoutes.otpScreen),
+                    icon: const Icon(Icons.phone_android_outlined, size: 18, color: AppColors.primary),
+                    label: const Text('Continue with Phone'),
+                  ),
+                ),
+                const SizedBox(height: 32),
                 // Register Link
                 Wrap(
                   alignment: WrapAlignment.center,
